@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>Lamp Login</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+ 
+  :root{
+    --dark-bg: #0e0e12;
+    --panel: #17171d;
+    --glow: #ffe9a8;
+    --glow-soft: rgba(255,233,168,0.25);
+    --accent: #ffcf6b;
+    --text-dim: #8a8a95;
+  }
+ 
+  *{ box-sizing:border-box; }
+ 
+  html, body{
+    margin:0; height:100%;
+    background: var(--dark-bg);
+    font-family:'Poppins', sans-serif;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+ 
+  .room{
+    position:relative;
+    width:100%;
+    max-width:760px;
+    height:100vh;
+    max-height:700px;
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:center;
+    gap: 70px;
+    padding: 0 30px;
+    transition: background .6s ease;
+  }
+ 
+  /* ambient room glow when lamp is on */
+  .room::before{
+    content:'';
+    position:absolute;
+    top:0; left:50%;
+    transform:translateX(-50%);
+    width: 900px; height:900px;
+    border-radius:50%;
+    background: radial-gradient(circle, var(--glow-soft) 0%, transparent 65%);
+    opacity:0;
+    transition: opacity .6s ease;
+    pointer-events:none;
+    z-index:0;
+  }
+  .room.on::before{ opacity:1; }
+ 
+  /* --- LAMP --- */
+  .lamp-col{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    flex-shrink:0;
+    z-index:2;
+  }
+ 
+  .lamp{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    flex-shrink:0;
+    cursor:pointer;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+ 
+  .shade{
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #f2f2f2, #c9c9c9 70%, #b4b4b4);
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,0.5));
+    transition: background .3s ease, filter .3s ease;
+  }
+  .room.on .shade{
+    background: radial-gradient(circle at 35% 30%, #fffdf4, #fff0c4 70%, #ffe9a8);
+    filter: drop-shadow(0 0 45px var(--glow)) drop-shadow(0 6px 14px rgba(0,0,0,0.5));
+  }
+ 
+  .bulb-light{
+    position:absolute;
+    top: 57px;
+    left:50%;
+    transform: translateX(-50%);
+    width: 30px; height:30px;
+    border-radius:50%;
+    background: transparent;
+    transition: background .3s ease, box-shadow .3s ease;
+  }
+  .room.on .bulb-light{
+    background: var(--glow);
+    box-shadow: 0 0 25px 10px var(--glow), 0 0 90px 45px var(--glow-soft);
+  }
+ 
+  .neck{
+    width:6px; height:120px;
+    background: linear-gradient(#3d3d3d,#222);
+  }
+ 
+  .base{
+    width:60px; height:12px;
+    border-radius:6px;
+    background: linear-gradient(#3d3d3d,#1c1c1c);
+  }
+ 
+  /* pull cord */
+  .cord{
+    position:absolute;
+    top: 130px;
+    width:2px;
+    height:60px;
+    background: #555;
+    transform-origin: top center;
+    transition: transform .15s ease;
+  }
+  .lamp:active .cord{ transform: scaleY(1.15); }
+  .cord::after{
+    content:'';
+    position:absolute;
+    bottom:-8px; left:50%;
+    transform:translateX(-50%);
+    width:8px; height:8px;
+    border-radius:50%;
+    background:#777;
+  }
+ 
+  .hint{
+    margin-top:26px;
+    color: var(--text-dim);
+    font-size:13px;
+    letter-spacing:.5px;
+    z-index:2;
+    opacity: 1;
+    transition: opacity .4s ease;
+  }
+  .room.on .hint{ opacity:0; }
+ 
+  /* --- LOGIN CARD --- */
+  .login-card{
+    position:relative;
+    z-index:2;
+    flex-shrink:0;
+    width: 280px;
+    background: var(--panel);
+    border:1px solid rgba(255,255,255,0.06);
+    border-radius:16px;
+    padding: 28px 26px 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    opacity:0;
+    transform: translateY(-18px) scale(0.96);
+    pointer-events:none;
+    transition: opacity .45s ease .1s, transform .45s cubic-bezier(.2,.8,.25,1) .1s;
+  }
+  .room.on .login-card{
+    opacity:1;
+    transform: translateY(0) scale(1);
+    pointer-events:auto;
+  }
+ 
+  .login-card h2{
+    margin:0 0 20px;
+    color:#f2f2f2;
+    font-size:19px;
+    font-weight:600;
+    text-align:center;
+  }
+ 
+  .field{
+    margin-bottom:16px;
+  }
+  .field label{
+    display:block;
+    font-size:12px;
+    color: var(--text-dim);
+    margin-bottom:6px;
+    letter-spacing:.3px;
+  }
+  .field input{
+    width:100%;
+    padding:10px 12px;
+    border-radius:8px;
+    border:1px solid rgba(255,255,255,0.08);
+    background:#0f0f13;
+    color:#eee;
+    font-size:14px;
+    font-family:inherit;
+    outline:none;
+    transition: border-color .2s ease;
+  }
+  .field input:focus{ border-color: var(--accent); }
+ 
+  .signin-btn{
+    width:100%;
+    margin-top:6px;
+    padding:11px;
+    border:none;
+    border-radius:8px;
+    background: linear-gradient(180deg, var(--accent), #e0a83f);
+    color:#1a1400;
+    font-weight:700;
+    font-size:14px;
+    letter-spacing:.3px;
+    cursor:pointer;
+    text-transform:uppercase;
+  }
+</style>
+</head>
+<body>
+ 
+<div class="room" id="room">
+ 
+  <div class="lamp-col">
+    <div class="lamp" id="lamp">
+      <div class="bulb-light"></div>
+      <div class="shade"></div>
+      <div class="cord"></div>
+      <div class="neck"></div>
+      <div class="base"></div>
+    </div>
+ 
+    <div class="hint">Lampani torting</div>
+  </div>
+ 
+  <div class="login-card">
+    <h2>Xush kelibsiz</h2>
+    <div class="field">
+      <label>Foydalanuvchi nomi</label>
+      <input type="text" placeholder="Ismingizni kiriting">
+    </div>
+    <div class="field">
+      <label>Parol</label>
+      <input type="password" placeholder="Parolni kiriting">
+    </div>
+    <button class="signin-btn">Kirish</button>
+  </div>
+ 
+</div>
+ 
+<script>
+  const room = document.getElementById('room');
+  const lamp = document.getElementById('lamp');
+ 
+  lamp.addEventListener('click', () => {
+    room.classList.toggle('on');
+  });
+</script>
+ 
+</body>
+</html>
